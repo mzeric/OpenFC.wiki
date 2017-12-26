@@ -41,3 +41,28 @@ angle = (0.98)*(angle + gyro * dt) + (0.02)*(x_acc);
 f 由 a和采样周期来决定
 ##### D - 微分单元
 微分控制考虑将来误差，计算误差的一阶导，并和一个正值的常数Kd相乘
+
+D是一个阻尼比较大，响应时间慢、滞后的参数，会将pi的过度调节给拉回来.D趋向于收敛
+```
+>wiki:https://zh.wikipedia.org/wiki/PID控制器
+这个导数的控制会对系统的改变作出反应。导数的结果越大，那么控制系统就对输出结果作出更快速的反应。
+这个Kd参数也是PID被称为可预测的控制器的原因。
+Kd参数对减少控制器短期的改变很有帮助。一些实际中的速度缓慢的系统可以不需要Kd参数。
+微分控制可以提升整定时间及系统稳定性[8][9]。不过因为纯微分器不是因果系统，因此在PID系统实现时，
+一般会为微分控制加上一个低通滤波器以限制高频增益及噪声[10]。
+实际上较少用到微分控制，估计PID控制器中只有约20%有用到微分控制[10]。
+```
+
+PID完整伪代码:
+```
+previous_error = 0
+integral = 0 
+start:
+  error = setpoint - measured_value
+  integral = integral + error*dt
+  derivative = (error - previous_error)/dt
+  output = Kp*error + Ki*integral + Kd*derivative
+  previous_error = error
+  wait(dt)
+  goto start
+```
